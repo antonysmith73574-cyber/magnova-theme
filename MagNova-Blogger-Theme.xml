@@ -1467,7 +1467,7 @@ var boxedMode = false;
 var relatedCount = 3;
 var tickerSpeed = 4200;
 var licenseKey = "";
-var licenseCheckUrl = "https://antonysmith73574-cyber.github.io/magnova-licenses/licenses.json";]]></b:widget-setting>
+var licenseCheckUrl = "https://antonysmith73574-cyber.github.io/magnova-licenses/licenses/";]]></b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'><div class='mb-html-widget mb-json-vars' expr:data-title='data:title'><div class='mb-widget-raw'><data:content/></div></div></b:includable>
     </b:widget>
@@ -1647,7 +1647,7 @@ function parseConfig(text) {
   return {type: type, label: label || null, count: count};
 }
 /* Json Variables widget: parse known vars only, never eval */
-var MB_VARS = {postPerPage:6, numOfPages:5, showDarkMode:true, stickyMenu:true, stickySidebar:true, boxedMode:false, relatedCount:3, tickerSpeed:4200, licenseKey:'', licenseCheckUrl:'https://antonysmith73574-cyber.github.io/magnova-licenses/licenses.json'};
+var MB_VARS = {postPerPage:6, numOfPages:5, showDarkMode:true, stickyMenu:true, stickySidebar:true, boxedMode:false, relatedCount:3, tickerSpeed:4200, licenseKey:'', licenseCheckUrl:'https://antonysmith73574-cyber.github.io/magnova-licenses/licenses/'};
 function parseJsonVars(text) {
   var out = {};
   var src = String(text || '');
@@ -1928,7 +1928,7 @@ function initTicker(el, posts, title) {
 
 /* MagNova license: domain-lock check. Buyer sets licenseKey (and the
    seller's licenseCheckUrl) in Layout > Settings > Json Variables.
-   The check file is JSON: {"licenses":{"MN-XXXX-XXXX-XXXX":["example.blogspot.com"]}}
+   The check file is JSON: {"licenses":{"<sha256-of-key>":["example.blogspot.com"]}}
    Unlicensed sites show a small notice; the theme keeps working so
    visitors are never punished for a seller-side outage. */
 function initLicense() {
@@ -1953,9 +1953,17 @@ function initLicense() {
       return;
     }
   } catch (e) {}
-  fetch(url, {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (data) {
-    var domains = (data && data.licenses && data.licenses[key]) || [];
-    var ok = domains.some(function (d) { return String(d).replace(/^www\./, '') === host; });
+  /* Privacy: one file per license, named SHA-256(key + "|" + domain).
+     The public repo shows only hash filenames - no keys, no domains. */
+  var hashName = (window.crypto && crypto.subtle)
+    ? crypto.subtle.digest('SHA-256', new TextEncoder().encode(key + '|' + host)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      })
+    : Promise.reject(new Error('no crypto'));
+  hashName.then(function (h) {
+    return fetch(url.replace(/\/?$/, '/') + h + '.json', {cache: 'no-store'});
+  }).then(function (r) {
+    var ok = r.ok;
     try { localStorage.setItem('mb-license', JSON.stringify({key: key, host: host, ok: ok, at: Date.now()})); } catch (e) {}
     if (!ok) notice();
   }).catch(function () { /* check server unreachable: do not punish the site */ });
