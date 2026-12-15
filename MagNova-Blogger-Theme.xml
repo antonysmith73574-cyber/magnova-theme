@@ -142,9 +142,9 @@ input:focus,textarea:focus{border-color:var(--primary)}
 .mb-home-link:hover{color:var(--accent-end)}
 .mb-hamburger{display:none;width:40px;height:52px;background:none;border:0;color:var(--heading);align-items:center;justify-content:center;flex:none}
 .mb-menu{flex:1;min-width:0}
-.mb-menu-list{display:flex;align-items:stretch;opacity:0;transition:opacity .15s ease}
+.mb-menu-list{display:flex;align-items:stretch;opacity:0;transition:opacity .15s ease;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mb-menu-list::-webkit-scrollbar{display:none}
 .mb-menu-ready .mb-menu-list{opacity:1}
-.mb-menu-list>li{position:relative;display:flex;align-items:stretch}
+.mb-menu-list>li{position:relative;display:flex;align-items:stretch;flex:none}
 .mb-menu-list>li>a{display:inline-flex;align-items:center;gap:5px;padding:0 14px;font-family:var(--font-head);font-size:14px;font-weight:600;color:var(--heading);white-space:nowrap;position:relative}
 .mb-menu-list>li>a::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:3px;background:var(--accent-grad);transform:scaleX(0);transform-origin:left;transition:transform .22s ease}
 .mb-menu-list>li:hover>a,.mb-menu-list>li>a:hover{color:var(--accent-end)}
