@@ -446,7 +446,7 @@ html[data-theme='dark'] .mb-copyright{background:#222224;color:#9a9a9a}
 .mb-cookie.mb-hidden{display:none}
 /* Config-only widgets: never show raw config text on the live site */
 #mega-menu .mb-widget-raw,#trending-ticker .mb-widget-raw,#related-posts .mb-widget-raw{display:none}
-#json-variables,#blank-thumbnail{display:none}
+#json-variables,#blank-thumbnail,#license-key{display:none}
 /* Reserve space for feed-loaded blocks to prevent layout shift (CLS) */
 #trending-ticker{min-height:68px}
 #hero-featured{min-height:505px}
@@ -1455,6 +1455,14 @@ body#layout .mb-hidden-widgets,body#layout #json-variables,body#layout #blank-th
       <b:includable id='main'><div class='mb-html-widget mb-related-config' expr:data-title='data:title'><div class='mb-widget-raw'><data:content/></div></div></b:includable>
     </b:widget>
   </b:section>
+  <b:section id='license-key' maxwidgets='1' name='Settings · License Key (paste your key here)' showaddelement='false'>
+    <b:widget id='HTML140' locked='false' title='License Key' type='HTML' version='2' visible='true'>
+      <b:widget-settings>
+        <b:widget-setting name='content'><![CDATA[PASTE-YOUR-LICENSE-KEY-HERE]]></b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'><div class='mb-html-widget mb-license-key' expr:data-title='data:title'><div class='mb-widget-raw'><data:content/></div></div></b:includable>
+    </b:widget>
+  </b:section>
   <b:section id='json-variables' maxwidgets='1' name='Settings · Json Variables' showaddelement='false'>
     <b:widget id='HTML130' locked='false' title='Json Variables' type='HTML' version='2' visible='true'>
       <b:widget-settings>
@@ -1466,7 +1474,6 @@ var stickySidebar = true;
 var boxedMode = false;
 var relatedCount = 3;
 var tickerSpeed = 4200;
-var licenseKey = "";
 var licenseCheckUrl = "https://antonysmith73574-cyber.github.io/magnova-licenses/licenses/";]]></b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'><div class='mb-html-widget mb-json-vars' expr:data-title='data:title'><div class='mb-widget-raw'><data:content/></div></div></b:includable>
@@ -1942,7 +1949,9 @@ function initLicense() {
     bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#b91c1c;color:#fff;font:600 13px/1.5 Arial,sans-serif;text-align:center;padding:10px 16px';
     document.body.appendChild(bar);
   };
-  var key = (MB_VARS.licenseKey || '').trim();
+  var keyEl = document.querySelector('#license-key .mb-widget-raw');
+  var key = ((keyEl && keyEl.textContent) || MB_VARS.licenseKey || '').trim();
+  if (/PASTE-YOUR/i.test(key)) key = '';
   if (!key) { notice(); return; }
   var url = (MB_VARS.licenseCheckUrl || '').trim();
   if (!url) return; /* key present, no check server configured */
