@@ -1,0 +1,17 @@
+MagNova - Responsive Magazine Blogger Theme
+Copyright (c) 2026 Antony. All rights reserved.
+
+REGULAR LICENSE
+- Use MagNova on ONE Blogger blog (yours or one client's).
+- You may modify the theme for that blog.
+- You may NOT resell, redistribute, share or sublicense the theme
+  files, modified or not, as a theme/template product.
+- Demo content and demo images are for preview/setup only and must
+  be replaced with your own content before going live.
+
+EXTENDED LICENSE (if purchased)
+- Use MagNova on unlimited blogs you own.
+- Resale/redistribution as a theme product is still not permitted.
+
+The theme is provided "as is" without warranty. Support covers theme
+installation and documented features, not third-party code or content.
