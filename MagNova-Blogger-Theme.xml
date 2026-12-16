@@ -1934,8 +1934,8 @@ function initTicker(el, posts, title) {
 }
 
 /* MagNova license: domain-lock check. Buyer sets licenseKey (and the
-   seller's licenseCheckUrl) in Layout > Settings > Json Variables.
-   The check file is JSON: {"licenses":{"<sha256-of-key>":["example.blogspot.com"]}}
+   in Layout > Settings > License Key widget.
+   One hash file per license; key and domain are never listed.
    Unlicensed sites show a small notice; the theme keeps working so
    visitors are never punished for a seller-side outage. */
 function initLicense() {
@@ -1945,19 +1945,29 @@ function initLicense() {
     if (document.getElementById('mb-license-notice')) return;
     var bar = document.createElement('div');
     bar.id = 'mb-license-notice';
-    bar.textContent = 'MagNova theme license not activated for this domain. Please add your license key in Layout > Settings > Json Variables.';
+    bar.textContent = 'MagNova theme license not activated for this domain. Please add your license key in Layout > Settings > License Key.';
     bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#b91c1c;color:#fff;font:600 13px/1.5 Arial,sans-serif;text-align:center;padding:10px 16px';
     document.body.appendChild(bar);
+    if (window.MutationObserver && !notice._obs) {
+      notice._obs = new MutationObserver(function () {
+        var b = document.getElementById('mb-license-notice');
+        if (!b || getComputedStyle(b).display === 'none' || getComputedStyle(b).visibility === 'hidden') {
+          if (b) b.remove();
+          notice._obs.disconnect(); notice._obs = null; notice();
+        }
+      });
+      notice._obs.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class']});
+    }
   };
   var keyEl = document.querySelector('#license-key .mb-widget-raw');
-  var key = ((keyEl && keyEl.textContent) || MB_VARS.licenseKey || '').trim();
+  var key = ((keyEl && keyEl.textContent) || MB_VARS.licenseKey || '').replace(/\s+/g,'').toUpperCase();
   if (/PASTE-YOUR/i.test(key)) key = '';
   if (!key) { notice(); return; }
   var url = (MB_VARS.licenseCheckUrl || '').trim();
   if (!url) return; /* key present, no check server configured */
   try {
     var cached = JSON.parse(localStorage.getItem('mb-license') || 'null');
-    if (cached && cached.key === key && cached.host === host && (Date.now() - cached.at) < 7 * 864e5) {
+    if (cached && cached.key === key && cached.host === host && (Date.now() - cached.at) < (cached.ok ? 7 * 864e5 : 3600e3)) {
       if (!cached.ok) notice();
       return;
     }
